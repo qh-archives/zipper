@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Interactive Zipper</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    h1 {
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 300;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+
+    .instruction {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+
+    .zipper-container {
+      position: relative;
+      width: 120px;
+      height: 500px;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Fabric panels */
+    .fabric {
+      position: absolute;
+      top: 0;
+      width: 50%;
+      height: 100%;
+      transition: transform 0.1s ease-out;
+    }
+
+    .fabric-left {
+      left: 0;
+      background: linear-gradient(90deg, #2d3a4a 0%, #3d4f63 100%);
+      border-radius: 10px 0 0 10px;
+      transform-origin: right center;
+    }
+
+    .fabric-right {
+      right: 0;
+      background: linear-gradient(90deg, #3d4f63 0%, #2d3a4a 100%);
+      border-radius: 0 10px 10px 0;
+      transform-origin: left center;
+    }
+
+    /* Fabric texture */
+    .fabric::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.1) 2px,
+        rgba(0, 0, 0, 0.1) 4px
+      );
+      pointer-events: none;
+    }
+
+    /* Zipper track */
+    .zipper-track {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      z-index: 10;
+    }
+
+    /* Zipper teeth container */
+    .teeth-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Individual tooth */
+    .tooth {
+      position: absolute;
+      width: 10px;
+      height: 6px;
+      transition: transform 0.15s ease-out, opacity 0.15s ease-out;
+    }
+
+    .tooth-left {
+      left: 0;
+      background: linear-gradient(90deg, #c9b037 0%, #e8d574 50%, #c9b037 100%);
+      border-radius: 2px 0 0 2px;
+      transform-origin: right center;
+      box-shadow:
+        inset 1px 1px 1px rgba(255, 255, 255, 0.4),
+        inset -1px -1px 1px rgba(0, 0, 0, 0.2);
+    }
+
+    .tooth-right {
+      right: 0;
+      background: linear-gradient(90deg, #c9b037 0%, #e8d574 50%, #c9b037 100%);
+      border-radius: 0 2px 2px 0;
+      transform-origin: left center;
+      box-shadow:
+        inset 1px 1px 1px rgba(255, 255, 255, 0.4),
+        inset -1px -1px 1px rgba(0, 0, 0, 0.2);
+    }
+
+    .tooth.open.tooth-left {
+      transform: translateX(-8px) rotateY(20deg);
+      opacity: 0.7;
+    }
+
+    .tooth.open.tooth-right {
+      transform: translateX(8px) rotateY(-20deg);
+      opacity: 0.7;
+    }
+
+    /* Center track line */
+    .track-line {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(180deg,
+        #8b7355 0%,
+        #a08060 50%,
+        #8b7355 100%
+      );
+      border-radius: 2px;
+      z-index: 5;
+    }
+
+    /* Zipper slider (pull tab) */
+    .slider {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 32px;
+      height: 48px;
+      cursor: grab;
+      z-index: 20;
+      touch-action: none;
+    }
+
+    .slider:active {
+      cursor: grabbing;
+    }
+
+    .slider-body {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 28px;
+      height: 24px;
+      background: linear-gradient(180deg,
+        #d4af37 0%,
+        #f4d03f 30%,
+        #c9a227 70%,
+        #b8860b 100%
+      );
+      border-radius: 4px 4px 2px 2px;
+      box-shadow:
+        0 2px 4px rgba(0, 0, 0, 0.3),
+        inset 0 2px 4px rgba(255, 255, 255, 0.4),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .slider-body::before {
+      content: '';
+      position: absolute;
+      top: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 8px;
+      background: linear-gradient(180deg, #8b7355 0%, #6b5344 100%);
+      border-radius: 2px;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+    }
+
+    .slider-pull {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 32px;
+      background: linear-gradient(180deg,
+        #d4af37 0%,
+        #f4d03f 20%,
+        #c9a227 80%,
+        #b8860b 100%
+      );
+      border-radius: 3px 3px 10px 10px;
+      box-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.4),
+        inset 0 2px 4px rgba(255, 255, 255, 0.3),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .slider-pull::before {
+      content: '';
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 10px;
+      height: 12px;
+      background: linear-gradient(180deg, #5a4a3a 0%, #3a2a1a 100%);
+      border-radius: 5px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Stopper at top */
+    .stopper-top {
+      position: absolute;
+      top: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 12px;
+      background: linear-gradient(180deg, #c9b037 0%, #a08020 100%);
+      border-radius: 4px 4px 2px 2px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      z-index: 15;
+    }
+
+    /* Stopper at bottom */
+    .stopper-bottom {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 16px;
+      height: 16px;
+      background: linear-gradient(180deg, #c9b037 0%, #a08020 100%);
+      border-radius: 2px 2px 8px 8px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      z-index: 15;
+    }
+
+    /* Progress indicator */
+    .progress {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 1.2rem;
+      font-weight: 500;
+      min-width: 60px;
+      text-align: center;
+    }
+
+    /* Reveal content behind zipper */
+    .reveal-content {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80px;
+      height: 400px;
+      background: linear-gradient(180deg,
+        #ff6b6b 0%,
+        #ee5a5a 25%,
+        #4ecdc4 50%,
+        #45b7aa 75%,
+        #96ceb4 100%
+      );
+      border-radius: 8px;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .reveal-content::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 10px,
+        rgba(255, 255, 255, 0.1) 10px,
+        rgba(255, 255, 255, 0.1) 20px
+      );
+    }
+
+    .reveal-text {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 8px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+      z-index: 2;
+    }
+
+    /* Shimmer effect on slider */
+    @keyframes shimmer {
+      0% {
+        background-position: -100% 0;
+      }
+      100% {
+        background-position: 200% 0;
+      }
+    }
+
+    .slider-body::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 255, 255, 0.4) 50%,
+        transparent 100%
+      );
+      background-size: 200% 100%;
+      animation: shimmer 3s infinite;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    /* Sound toggle */
+    .sound-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .sound-toggle:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .sound-toggle svg {
+      width: 24px;
+      height: 24px;
+      fill: rgba(255, 255, 255, 0.8);
+    }
+
+    .sound-toggle.muted svg {
+      opacity: 0.4;
+    }
+  </style>
+</head>
+<body>
+  <button class="sound-toggle" id="soundToggle" title="Toggle sound">
+    <svg viewBox="0 0 24 24">
+      <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+    </svg>
+  </button>
+
+  <div class="container">
+    <h1>Interactive Zipper</h1>
+    <p class="instruction">Drag the slider to unzip</p>
+
+    <div class="zipper-container" id="zipperContainer">
+      <!-- Colorful content revealed when unzipped -->
+      <div class="reveal-content">
+        <span class="reveal-text">UNZIPPED!</span>
+      </div>
+
+      <!-- Fabric panels -->
+      <div class="fabric fabric-left" id="fabricLeft"></div>
+      <div class="fabric fabric-right" id="fabricRight"></div>
+
+      <!-- Zipper track -->
+      <div class="zipper-track">
+        <div class="stopper-top"></div>
+        <div class="track-line"></div>
+        <div class="teeth-container" id="teethContainer"></div>
+        <div class="stopper-bottom"></div>
+
+        <!-- Draggable slider -->
+        <div class="slider" id="slider">
+          <div class="slider-body"></div>
+          <div class="slider-pull"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress" id="progress">0%</div>
+  </div>
+
+  <script>
+    // Configuration
+    const NUM_TEETH = 40;
+    const TOOTH_SPACING = 12;
+    const TRACK_HEIGHT = 480;
+    const MIN_POSITION = 20;
+    const MAX_POSITION = TRACK_HEIGHT - 60;
+
+    // Audio context for zipper sounds
+    let audioContext = null;
+    let soundEnabled = true;
+    let lastSoundTime = 0;
+    const SOUND_COOLDOWN = 30; // ms between sounds
+
+    // Initialize audio context on first interaction
+    function initAudio() {
+      if (!audioContext) {
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    // Play zipper click sound
+    function playZipSound(pitch = 1) {
+      if (!soundEnabled || !audioContext) return;
+
+      const now = Date.now();
+      if (now - lastSoundTime < SOUND_COOLDOWN) return;
+      lastSoundTime = now;
+
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+
+      oscillator.type = 'square';
+      oscillator.frequency.setValueAtTime(2000 * pitch, audioContext.currentTime);
+      oscillator.frequency.exponentialRampToValueAtTime(500 * pitch, audioContext.currentTime + 0.02);
+
+      gainNode.gain.setValueAtTime(0.05, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.03);
+
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.03);
+    }
+
+    // Create zipper teeth
+    function createTeeth() {
+      const container = document.getElementById('teethContainer');
+      container.innerHTML = '';
+
+      for (let i = 0; i < NUM_TEETH; i++) {
+        const toothLeft = document.createElement('div');
+        toothLeft.className = 'tooth tooth-left';
+        toothLeft.style.top = `${i * TOOTH_SPACING + 10}px`;
+        toothLeft.dataset.index = i;
+
+        const toothRight = document.createElement('div');
+        toothRight.className = 'tooth tooth-right';
+        toothRight.style.top = `${i * TOOTH_SPACING + 10}px`;
+        toothRight.dataset.index = i;
+
+        container.appendChild(toothLeft);
+        container.appendChild(toothRight);
+      }
+    }
+
+    // Update teeth state based on slider position
+    function updateTeeth(sliderPosition) {
+      const teeth = document.querySelectorAll('.tooth');
+      const teethLeftElements = document.querySelectorAll('.tooth-left');
+      const teethRightElements = document.querySelectorAll('.tooth-right');
+
+      let openedCount = 0;
+
+      teethLeftElements.forEach((tooth, index) => {
+        const toothPosition = index * TOOTH_SPACING + 10;
+        const rightTooth = teethRightElements[index];
+
+        if (toothPosition < sliderPosition - 10) {
+          if (!tooth.classList.contains('open')) {
+            tooth.classList.add('open');
+            rightTooth.classList.add('open');
+            playZipSound(0.8 + Math.random() * 0.4);
+          }
+          openedCount++;
+        } else {
+          if (tooth.classList.contains('open')) {
+            tooth.classList.remove('open');
+            rightTooth.classList.remove('open');
+            playZipSound(1.2 + Math.random() * 0.4);
+          }
+        }
+      });
+
+      return openedCount;
+    }
+
+    // Update fabric panels based on progress
+    function updateFabric(progress) {
+      const fabricLeft = document.getElementById('fabricLeft');
+      const fabricRight = document.getElementById('fabricRight');
+
+      const maxSkew = 5;
+      const maxTranslate = 15;
+
+      const skew = progress * maxSkew;
+      const translate = progress * maxTranslate;
+
+      fabricLeft.style.transform = `translateX(-${translate}px) skewY(${skew}deg)`;
+      fabricRight.style.transform = `translateX(${translate}px) skewY(-${skew}deg)`;
+    }
+
+    // Main interaction logic
+    function initZipper() {
+      const slider = document.getElementById('slider');
+      const progressEl = document.getElementById('progress');
+      const soundToggle = document.getElementById('soundToggle');
+
+      let isDragging = false;
+      let startY = 0;
+      let startPosition = MIN_POSITION;
+      let currentPosition = MIN_POSITION;
+
+      createTeeth();
+      slider.style.top = `${currentPosition}px`;
+
+      // Sound toggle
+      soundToggle.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundToggle.classList.toggle('muted', !soundEnabled);
+      });
+
+      // Get Y position from event (mouse or touch)
+      function getEventY(e) {
+        if (e.touches && e.touches.length > 0) {
+          return e.touches[0].clientY;
+        }
+        return e.clientY;
+      }
+
+      // Start dragging
+      function startDrag(e) {
+        e.preventDefault();
+        initAudio();
+        isDragging = true;
+        startY = getEventY(e);
+        startPosition = currentPosition;
+        slider.style.cursor = 'grabbing';
+        document.body.style.userSelect = 'none';
+      }
+
+      // During drag
+      function onDrag(e) {
+        if (!isDragging) return;
+        e.preventDefault();
+
+        const currentY = getEventY(e);
+        const deltaY = currentY - startY;
+        let newPosition = startPosition + deltaY;
+
+        // Clamp position
+        newPosition = Math.max(MIN_POSITION, Math.min(MAX_POSITION, newPosition));
+
+        currentPosition = newPosition;
+        slider.style.top = `${currentPosition}px`;
+
+        // Update teeth
+        const openedCount = updateTeeth(currentPosition);
+
+        // Calculate and display progress
+        const progress = (currentPosition - MIN_POSITION) / (MAX_POSITION - MIN_POSITION);
+        progressEl.textContent = `${Math.round(progress * 100)}%`;
+
+        // Update fabric
+        updateFabric(progress);
+      }
+
+      // End dragging
+      function endDrag() {
+        if (!isDragging) return;
+        isDragging = false;
+        slider.style.cursor = 'grab';
+        document.body.style.userSelect = '';
+      }
+
+      // Mouse events
+      slider.addEventListener('mousedown', startDrag);
+      document.addEventListener('mousemove', onDrag);
+      document.addEventListener('mouseup', endDrag);
+
+      // Touch events
+      slider.addEventListener('touchstart', startDrag, { passive: false });
+      document.addEventListener('touchmove', onDrag, { passive: false });
+      document.addEventListener('touchend', endDrag);
+      document.addEventListener('touchcancel', endDrag);
+
+      // Prevent default touch behavior on the container
+      document.getElementById('zipperContainer').addEventListener('touchmove', (e) => {
+        if (isDragging) e.preventDefault();
+      }, { passive: false });
+    }
+
+    // Initialize when DOM is ready
+    document.addEventListener('DOMContentLoaded', initZipper);
+  </script>
+</body>
+</html>
