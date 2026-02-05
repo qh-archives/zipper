@@ -16,7 +16,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+      background: #1a2634;
       overflow: hidden;
       touch-action: none;
     }
@@ -26,219 +26,133 @@
       width: 100%;
       max-width: 500px;
       height: 100vh;
-      max-height: 800px;
       overflow: hidden;
     }
 
-    /* Inner layer - what's revealed underneath */
+    /* Blue sky background revealed underneath */
     .inner-layer {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
       bottom: 0;
-      background: linear-gradient(180deg,
-        #2c1810 0%,
-        #3d2317 20%,
-        #4a2c1c 40%,
-        #3d2317 60%,
-        #2c1810 80%,
-        #1a0f0a 100%
-      );
+      background: radial-gradient(ellipse at center 40%, #7ec8e3 0%, #3498db 30%, #2080c0 60%, #1a6aa5 100%);
       z-index: 1;
     }
 
-    /* Inner fabric texture - flannel/plaid pattern */
-    .inner-layer::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background:
-        repeating-linear-gradient(
-          0deg,
-          transparent,
-          transparent 20px,
-          rgba(139, 69, 19, 0.3) 20px,
-          rgba(139, 69, 19, 0.3) 22px
-        ),
-        repeating-linear-gradient(
-          90deg,
-          transparent,
-          transparent 20px,
-          rgba(139, 69, 19, 0.3) 20px,
-          rgba(139, 69, 19, 0.3) 22px
-        ),
-        repeating-linear-gradient(
-          0deg,
-          transparent,
-          transparent 40px,
-          rgba(178, 34, 34, 0.2) 40px,
-          rgba(178, 34, 34, 0.2) 44px
-        ),
-        repeating-linear-gradient(
-          90deg,
-          transparent,
-          transparent 40px,
-          rgba(178, 34, 34, 0.2) 40px,
-          rgba(178, 34, 34, 0.2) 44px
-        );
-    }
-
-    /* Fabric panels (jacket sides) */
+    /* Denim fabric panels */
     .fabric-panel {
       position: absolute;
       top: 0;
-      width: 52%;
-      height: 100%;
+      width: 55%;
+      height: 200%;
       z-index: 10;
-      transition: transform 0.08s ease-out;
-      overflow: hidden;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          #2d4a6a 0px,
+          #2d4a6a 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          #1e3a54 0px,
+          #1e3a54 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        linear-gradient(180deg, #3d5a7a 0%, #2d4a6a 50%, #1e3a54 100%);
+      transition: transform 0.1s ease-out;
     }
 
     .fabric-left {
       left: 0;
-      background: linear-gradient(90deg,
-        #1a1a2e 0%,
-        #252540 70%,
-        #2d2d4a 100%
-      );
-      transform-origin: left center;
-      border-right: 3px solid #3a3a5a;
+      transform-origin: top left;
     }
 
     .fabric-right {
       right: 0;
-      background: linear-gradient(90deg,
-        #2d2d4a 0%,
-        #252540 30%,
-        #1a1a2e 100%
-      );
-      transform-origin: right center;
-      border-left: 3px solid #3a3a5a;
+      transform-origin: top right;
     }
 
-    /* Fabric texture - denim/canvas look */
-    .fabric-panel::before {
+    /* Black zipper tape with white stitching */
+    .zipper-tape {
+      position: absolute;
+      top: 0;
+      width: 28px;
+      height: 200%;
+      background: #1a1a1a;
+      z-index: 15;
+    }
+
+    .zipper-tape-left {
+      right: -14px;
+    }
+
+    .zipper-tape-right {
+      left: -14px;
+    }
+
+    /* White stitching */
+    .zipper-tape::before {
       content: '';
       position: absolute;
       top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background:
-        repeating-linear-gradient(
-          45deg,
-          transparent,
-          transparent 1px,
-          rgba(255, 255, 255, 0.02) 1px,
-          rgba(255, 255, 255, 0.02) 2px
-        ),
-        repeating-linear-gradient(
-          -45deg,
-          transparent,
-          transparent 1px,
-          rgba(0, 0, 0, 0.05) 1px,
-          rgba(0, 0, 0, 0.05) 2px
-        );
-      pointer-events: none;
+      width: 2px;
+      height: 100%;
+      background: repeating-linear-gradient(
+        180deg,
+        #e0e0e0 0px,
+        #e0e0e0 4px,
+        transparent 4px,
+        transparent 8px
+      );
     }
 
-    /* Zipper track area */
-    .zipper-track {
+    .zipper-tape-left::before {
+      left: 4px;
+    }
+
+    .zipper-tape-right::before {
+      right: 4px;
+    }
+
+    /* Teeth container - follows the V shape */
+    .teeth-row {
       position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 40px;
-      height: 100%;
-      z-index: 20;
       display: flex;
-      flex-direction: column;
+      justify-content: center;
       align-items: center;
-    }
-
-    /* Teeth container */
-    .teeth-container {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 30px;
-      height: 100%;
+      gap: 2px;
+      z-index: 20;
+      transition: transform 0.1s ease-out, opacity 0.1s ease-out;
     }
 
     /* Individual tooth */
     .tooth {
-      position: absolute;
-      width: 12px;
-      height: 8px;
-      transition: transform 0.12s ease-out, opacity 0.12s ease-out;
+      width: 8px;
+      height: 12px;
+      background: linear-gradient(180deg,
+        #a8a8a8 0%,
+        #888888 30%,
+        #707070 50%,
+        #888888 70%,
+        #a8a8a8 100%
+      );
+      border-radius: 1px;
+      box-shadow:
+        inset 1px 0 1px rgba(255, 255, 255, 0.3),
+        inset -1px 0 1px rgba(0, 0, 0, 0.3),
+        0 1px 2px rgba(0, 0, 0, 0.4);
     }
 
     .tooth-left {
-      left: 0;
-      background: linear-gradient(90deg,
-        #b8860b 0%,
-        #daa520 40%,
-        #ffd700 50%,
-        #daa520 60%,
-        #b8860b 100%
-      );
       border-radius: 2px 0 0 2px;
-      transform-origin: right center;
-      box-shadow:
-        inset 1px 1px 1px rgba(255, 255, 255, 0.5),
-        inset -1px -1px 1px rgba(0, 0, 0, 0.3),
-        0 1px 2px rgba(0, 0, 0, 0.3);
     }
 
     .tooth-right {
-      right: 0;
-      background: linear-gradient(90deg,
-        #b8860b 0%,
-        #daa520 40%,
-        #ffd700 50%,
-        #daa520 60%,
-        #b8860b 100%
-      );
       border-radius: 0 2px 2px 0;
-      transform-origin: left center;
-      box-shadow:
-        inset 1px 1px 1px rgba(255, 255, 255, 0.5),
-        inset -1px -1px 1px rgba(0, 0, 0, 0.3),
-        0 1px 2px rgba(0, 0, 0, 0.3);
-    }
-
-    .tooth.open.tooth-left {
-      transform: translateX(-14px) scaleX(0.8);
-      opacity: 0.6;
-    }
-
-    .tooth.open.tooth-right {
-      transform: translateX(14px) scaleX(0.8);
-      opacity: 0.6;
-    }
-
-    /* Zipper tape (fabric part of zipper) */
-    .zipper-tape-left,
-    .zipper-tape-right {
-      position: absolute;
-      top: 0;
-      width: 18px;
-      height: 100%;
-      z-index: 5;
-    }
-
-    .zipper-tape-left {
-      left: 0;
-      background: linear-gradient(90deg, #2a2a3a 0%, #3a3a4a 100%);
-    }
-
-    .zipper-tape-right {
-      right: 0;
-      background: linear-gradient(90deg, #3a3a4a 0%, #2a2a3a 100%);
     }
 
     /* Slider (pull tab) */
@@ -246,8 +160,8 @@
       position: absolute;
       left: 50%;
       transform: translateX(-50%);
-      width: 44px;
-      height: 60px;
+      width: 50px;
+      height: 70px;
       cursor: grab;
       z-index: 30;
       touch-action: none;
@@ -262,194 +176,113 @@
       top: 0;
       left: 50%;
       transform: translateX(-50%);
-      width: 32px;
-      height: 28px;
+      width: 26px;
+      height: 32px;
       background: linear-gradient(180deg,
-        #e8c252 0%,
-        #f4d03f 20%,
-        #daa520 50%,
-        #b8860b 80%,
-        #996515 100%
+        #b0b0b0 0%,
+        #909090 20%,
+        #707070 50%,
+        #606060 80%,
+        #505050 100%
       );
-      border-radius: 6px 6px 4px 4px;
+      border-radius: 4px 4px 2px 2px;
       box-shadow:
-        0 2px 6px rgba(0, 0, 0, 0.4),
-        inset 0 2px 4px rgba(255, 255, 255, 0.5),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.3);
+        0 2px 4px rgba(0, 0, 0, 0.5),
+        inset 0 1px 2px rgba(255, 255, 255, 0.3),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.2);
     }
 
-    /* Slider groove */
     .slider-body::before {
       content: '';
       position: absolute;
       top: 8px;
       left: 50%;
       transform: translateX(-50%);
-      width: 16px;
-      height: 10px;
-      background: linear-gradient(180deg, #5a4a3a 0%, #3a2a1a 100%);
-      border-radius: 3px;
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6);
+      width: 14px;
+      height: 12px;
+      background: linear-gradient(180deg, #404040 0%, #2a2a2a 100%);
+      border-radius: 2px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
     }
 
-    /* Shimmer effect */
+    .slider-pull {
+      position: absolute;
+      top: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 36px;
+      background: linear-gradient(180deg,
+        #a0a0a0 0%,
+        #808080 20%,
+        #606060 50%,
+        #505050 80%,
+        #404040 100%
+      );
+      border-radius: 3px 3px 9px 9px;
+      box-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.5),
+        inset 0 1px 2px rgba(255, 255, 255, 0.3),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .slider-pull::before {
+      content: '';
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 12px;
+      background: linear-gradient(180deg, #303030 0%, #1a1a1a 100%);
+      border-radius: 4px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Highlight on slider */
     .slider-body::after {
       content: '';
       position: absolute;
       top: 2px;
       left: 4px;
-      width: 8px;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.6);
+      width: 6px;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.4);
       border-radius: 2px;
-      filter: blur(1px);
-    }
-
-    .slider-pull {
-      position: absolute;
-      top: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 22px;
-      height: 38px;
-      background: linear-gradient(180deg,
-        #e8c252 0%,
-        #f4d03f 15%,
-        #daa520 50%,
-        #b8860b 85%,
-        #8b6914 100%
-      );
-      border-radius: 4px 4px 11px 11px;
-      box-shadow:
-        0 4px 8px rgba(0, 0, 0, 0.5),
-        inset 0 2px 4px rgba(255, 255, 255, 0.4),
-        inset 0 -3px 6px rgba(0, 0, 0, 0.3);
-    }
-
-    /* Pull tab hole */
-    .slider-pull::before {
-      content: '';
-      position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 10px;
-      height: 14px;
-      background: linear-gradient(180deg, #3a2a1a 0%, #1a0a00 100%);
-      border-radius: 5px;
-      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.8);
-    }
-
-    /* Stopper at bottom */
-    .stopper {
-      position: absolute;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 24px;
-      height: 20px;
-      background: linear-gradient(180deg,
-        #daa520 0%,
-        #b8860b 50%,
-        #8b6914 100%
-      );
-      border-radius: 4px 4px 12px 12px;
-      box-shadow:
-        0 3px 6px rgba(0, 0, 0, 0.4),
-        inset 0 2px 3px rgba(255, 255, 255, 0.4);
-      z-index: 25;
-    }
-
-    /* Top collar area */
-    .collar {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 60px;
-      height: 30px;
-      background: linear-gradient(180deg,
-        #3a3a5a 0%,
-        #2d2d4a 100%
-      );
-      border-radius: 0 0 10px 10px;
-      z-index: 35;
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
     }
   </style>
 </head>
 <body>
   <div class="jacket" id="jacket">
-    <!-- Inner layer (revealed when unzipped) -->
+    <!-- Blue background revealed underneath -->
     <div class="inner-layer"></div>
 
-    <!-- Left fabric panel -->
-    <div class="fabric-panel fabric-left" id="fabricLeft"></div>
-
-    <!-- Right fabric panel -->
-    <div class="fabric-panel fabric-right" id="fabricRight"></div>
-
-    <!-- Zipper track -->
-    <div class="zipper-track">
-      <div class="zipper-tape-left"></div>
-      <div class="zipper-tape-right"></div>
-      <div class="teeth-container" id="teethContainer"></div>
-
-      <!-- Draggable slider -->
-      <div class="slider" id="slider">
-        <div class="slider-body"></div>
-        <div class="slider-pull"></div>
-      </div>
-
-      <div class="stopper"></div>
+    <!-- Left fabric panel with zipper tape -->
+    <div class="fabric-panel fabric-left" id="fabricLeft">
+      <div class="zipper-tape zipper-tape-left"></div>
     </div>
 
-    <!-- Collar at top -->
-    <div class="collar"></div>
+    <!-- Right fabric panel with zipper tape -->
+    <div class="fabric-panel fabric-right" id="fabricRight">
+      <div class="zipper-tape zipper-tape-right"></div>
+    </div>
+
+    <!-- Teeth container -->
+    <div id="teethContainer"></div>
+
+    <!-- Draggable slider -->
+    <div class="slider" id="slider">
+      <div class="slider-body"></div>
+      <div class="slider-pull"></div>
+    </div>
   </div>
 
   <script>
-    // Configuration
-    const NUM_TEETH = 60;
-    const TOOTH_SPACING = 12;
-    const MIN_POSITION = 40;
+    const TOOTH_SPACING = 14;
+    const MIN_POSITION = 60;
     let MAX_POSITION;
     let TRACK_HEIGHT;
-
-    // Audio context for zipper sounds
-    let audioContext = null;
-    let lastSoundTime = 0;
-    const SOUND_COOLDOWN = 25;
-
-    function initAudio() {
-      if (!audioContext) {
-        audioContext = new (window.AudioContext || window.webkitAudioContext)();
-      }
-    }
-
-    function playZipSound(pitch = 1) {
-      if (!audioContext) return;
-
-      const now = Date.now();
-      if (now - lastSoundTime < SOUND_COOLDOWN) return;
-      lastSoundTime = now;
-
-      const oscillator = audioContext.createOscillator();
-      const gainNode = audioContext.createGain();
-
-      oscillator.connect(gainNode);
-      gainNode.connect(audioContext.destination);
-
-      oscillator.type = 'square';
-      oscillator.frequency.setValueAtTime(1800 * pitch, audioContext.currentTime);
-      oscillator.frequency.exponentialRampToValueAtTime(400 * pitch, audioContext.currentTime + 0.015);
-
-      gainNode.gain.setValueAtTime(0.03, audioContext.currentTime);
-      gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + 0.025);
-
-      oscillator.start(audioContext.currentTime);
-      oscillator.stop(audioContext.currentTime + 0.025);
-    }
+    let centerX;
 
     function createTeeth() {
       const container = document.getElementById('teethContainer');
@@ -457,69 +290,63 @@
 
       TRACK_HEIGHT = jacket.offsetHeight;
       MAX_POSITION = TRACK_HEIGHT - 80;
+      centerX = jacket.offsetWidth / 2;
 
       container.innerHTML = '';
 
-      const numTeeth = Math.floor((TRACK_HEIGHT - 60) / TOOTH_SPACING);
+      const numTeeth = Math.floor((TRACK_HEIGHT - 100) / TOOTH_SPACING);
 
       for (let i = 0; i < numTeeth; i++) {
+        const row = document.createElement('div');
+        row.className = 'teeth-row';
+        row.style.top = `${i * TOOTH_SPACING + 50}px`;
+        row.style.left = `${centerX}px`;
+        row.style.transform = 'translateX(-50%)';
+        row.dataset.index = i;
+
         const toothLeft = document.createElement('div');
         toothLeft.className = 'tooth tooth-left';
-        toothLeft.style.top = `${i * TOOTH_SPACING + 35}px`;
-        toothLeft.dataset.index = i;
 
         const toothRight = document.createElement('div');
         toothRight.className = 'tooth tooth-right';
-        toothRight.style.top = `${i * TOOTH_SPACING + 35}px`;
-        toothRight.dataset.index = i;
 
-        container.appendChild(toothLeft);
-        container.appendChild(toothRight);
+        row.appendChild(toothLeft);
+        row.appendChild(toothRight);
+        container.appendChild(row);
       }
     }
 
-    function updateTeeth(sliderPosition) {
-      const teethLeft = document.querySelectorAll('.tooth-left');
-      const teethRight = document.querySelectorAll('.tooth-right');
-
-      teethLeft.forEach((tooth, index) => {
-        const toothPosition = index * TOOTH_SPACING + 35;
-        const rightTooth = teethRight[index];
-
-        if (toothPosition < sliderPosition - 15) {
-          if (!tooth.classList.contains('open')) {
-            tooth.classList.add('open');
-            rightTooth.classList.add('open');
-            playZipSound(0.8 + Math.random() * 0.4);
-          }
-        } else {
-          if (tooth.classList.contains('open')) {
-            tooth.classList.remove('open');
-            rightTooth.classList.remove('open');
-            playZipSound(1.1 + Math.random() * 0.3);
-          }
-        }
-      });
-    }
-
-    function updateFabric(sliderPosition) {
+    function updateZipper(sliderPosition) {
       const fabricLeft = document.getElementById('fabricLeft');
       const fabricRight = document.getElementById('fabricRight');
+      const teethRows = document.querySelectorAll('.teeth-row');
+      const jacket = document.getElementById('jacket');
 
+      const maxAngle = 35;
       const progress = (sliderPosition - MIN_POSITION) / (MAX_POSITION - MIN_POSITION);
 
-      // Calculate the opening - more dramatic spread
-      const maxTranslate = 80;
-      const maxRotate = 8;
+      // Rotate fabric panels from top to create V shape
+      const angle = progress * maxAngle;
+      fabricLeft.style.transform = `rotateZ(${angle}deg)`;
+      fabricRight.style.transform = `rotateZ(-${angle}deg)`;
 
-      const translate = progress * maxTranslate;
-      const rotate = progress * maxRotate;
+      // Update teeth positions to follow the V shape
+      teethRows.forEach((row, index) => {
+        const toothY = index * TOOTH_SPACING + 50;
 
-      // Left panel moves left and rotates slightly
-      fabricLeft.style.transform = `translateX(-${translate}px) rotateY(${rotate}deg)`;
+        if (toothY < sliderPosition - 20) {
+          // Teeth above slider - split apart following the V
+          const distanceFromTop = toothY;
+          const splitAmount = (distanceFromTop / TRACK_HEIGHT) * progress * 200;
 
-      // Right panel moves right and rotates slightly
-      fabricRight.style.transform = `translateX(${translate}px) rotateY(-${rotate}deg)`;
+          row.style.opacity = '0';
+          row.style.transform = `translateX(-50%) scaleX(2)`;
+        } else {
+          // Teeth below slider - stay together
+          row.style.opacity = '1';
+          row.style.transform = 'translateX(-50%)';
+        }
+      });
     }
 
     function initZipper() {
@@ -533,6 +360,8 @@
 
       createTeeth();
       slider.style.top = `${currentPosition}px`;
+      slider.style.left = '50%';
+      slider.style.transform = 'translateX(-50%)';
 
       function getEventY(e) {
         if (e.touches && e.touches.length > 0) {
@@ -543,7 +372,6 @@
 
       function startDrag(e) {
         e.preventDefault();
-        initAudio();
         isDragging = true;
         startY = getEventY(e);
         startPosition = currentPosition;
@@ -564,8 +392,7 @@
         currentPosition = newPosition;
         slider.style.top = `${currentPosition}px`;
 
-        updateTeeth(currentPosition);
-        updateFabric(currentPosition);
+        updateZipper(currentPosition);
       }
 
       function endDrag() {
@@ -588,11 +415,9 @@
         if (isDragging) e.preventDefault();
       }, { passive: false });
 
-      // Handle resize
       window.addEventListener('resize', () => {
         createTeeth();
-        updateTeeth(currentPosition);
-        updateFabric(currentPosition);
+        updateZipper(currentPosition);
       });
     }
 
